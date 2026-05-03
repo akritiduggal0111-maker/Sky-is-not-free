@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Sky Is Not Free</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* =============================================
+   BACKGROUND IMAGE SETTINGS
+   To add a background image, replace the
+   background-color below with:
+   background-image: url('YOUR-IMAGE-URL');
+   background-size: cover;
+   background-position: center;
+   background-attachment: fixed;
+   ============================================= */
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background-color: #0a0a0a;
+  color: #f0ede8;
+  min-height: 100vh;
+  padding: 0;
+}
+
+/* OVERLAY — gives text readability over background images.
+   Increase opacity (e.g. 0.7) if your image is bright */
+.bg-overlay {
+  min-height: 100vh;
+  background: rgba(0,0,0,0.55);
+  padding: 2.5rem 1.5rem;
+}
+
+#g {
+  max-width: 680px;
+  margin: 0 auto;
+}
+
+.screen { display: none; }
+.screen.active { display: block; }
+
+/* =============================================
+   LABEL / HEADING STYLES
+   ============================================= */
+.label {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(240,237,232,0.45);
+  margin-bottom: 1.2rem;
+}
+
+.big-title {
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1.25;
+  margin-bottom: 0.75rem;
+  color: #f0ede8;
+}
+
+.subtitle {
+  font-size: 15px;
+  color: rgba(240,237,232,0.65);
+  line-height: 1.65;
+  max-width: 500px;
+  margin-bottom: 2rem;
+}
+
+/* =============================================
+   CHARACTER CARDS
+   To change character names/descriptions,
+   search for "EDIT CHARACTER" comments below
+   ============================================= */
+.char-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 1.75rem;
+}
+
+.char-card {
+  border: 1px solid rgba(240,237,232,0.15);
+  border-radius: 12px;
+  padding: 1rem;
+  cursor: pointer;
+  background: rgba(240,237,232,0.05);
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.char-card:hover, .char-card.sel {
+  border-color: rgba(240,237,232,0.5);
+  background: rgba(240,237,232,0.1);
+}
+
+.c-icon { font-size: 22px; margin-bottom: 0.5rem; }
+.c-role { font-size: 10px; text-transform: uppercase; letter-spacing: 0.09em; color: rgba(240,237,232,0.4); margin-bottom: 0.3rem; }
+.c-name { font-size: 14px; font-weight: 500; margin-bottom: 0.35rem; color: #f0ede8; }
+.c-blurb { font-size: 12px; color: rgba(240,237,232,0.55); line-height: 1.45; }
+
+.go-btn {
+  background: #f0ede8;
+  color: #0a0a0a;
+  border: none;
+  border-radius: 8px;
+  padding: 0.7rem 1.75rem;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+.go-btn:hover { opacity: 0.85; }
+.go-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+/* =============================================
+   GAME SCREEN
+   ============================================= */
+#game-screen { padding: 1.25rem 0; }
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 1rem;
+  margin-bottom: 1.25rem;
+  border-bottom: 1px solid rgba(240,237,232,0.12);
+}
+
+.topbar-left { font-size: 12px; color: rgba(240,237,232,0.5); }
+.topbar-left strong { font-weight: 500; color: #f0ede8; }
+
+.meters-mini { display: flex; gap: 14px; }
+.meter-mini { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+.meter-mini-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: rgba(240,237,232,0.35); }
+.meter-mini-track { width: 60px; height: 3px; background: rgba(240,237,232,0.12); border-radius: 2px; overflow: hidden; }
+.meter-mini-fill { height: 100%; border-radius: 2px; transition: width 0.4s, background 0.3s; }
+
+.scene-time {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: rgba(240,237,232,0.35);
+  margin-bottom: 0.65rem;
+}
+
+.scene-body {
+  font-size: 15px;
+  line-height: 1.75;
+  color: #f0ede8;
+  max-width: 560px;
+  margin-bottom: 1rem;
+}
+
+.fact {
+  background: rgba(240,237,232,0.06);
+  border-left: 2px solid rgba(240,237,232,0.25);
+  padding: 0.55rem 0.85rem;
+  margin-bottom: 1.4rem;
+  border-radius: 0 8px 8px 0;
+}
+.fact-l { font-size: 10px; text-transform: uppercase; letter-spacing: 0.09em; color: rgba(240,237,232,0.35); margin-bottom: 0.2rem; }
+.fact-t { font-size: 13px; color: rgba(240,237,232,0.6); line-height: 1.5; }
+
+.choices { display: flex; flex-direction: column; gap: 8px; margin-top: 1.25rem; }
+
+.choice {
+  text-align: left;
+  background: rgba(240,237,232,0.04);
+  border: 1px solid rgba(240,237,232,0.14);
+  border-radius: 8px;
+  padding: 0.8rem 1rem;
+  font-size: 14px;
+  font-family: inherit;
+  color: #f0ede8;
+  cursor: pointer;
+  line-height: 1.5;
+  transition: border-color 0.15s, background 0.15s;
+  width: 100%;
+}
+.choice:hover { border-color: rgba(240,237,232,0.4); background: rgba(240,237,232,0.09); }
+.choice-tag { font-size: 11px; color: rgba(240,237,232,0.35); margin-top: 3px; }
+
+.crossover {
+  margin: 1.25rem 0;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid rgba(240,237,232,0.12);
+  border-radius: 8px;
+  background: rgba(240,237,232,0.05);
+  font-size: 13px;
+  color: rgba(240,237,232,0.55);
+  line-height: 1.5;
+}
+.crossover strong { color: #f0ede8; font-weight: 500; }
+
+/* =============================================
+   ENDING SCREEN
+   ============================================= */
+#end-screen { padding: 1.25rem 0; }
+
+.end-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: rgba(240,237,232,0.35); margin-bottom: 0.9rem; }
+.end-title { font-size: 22px; font-weight: 500; line-height: 1.3; margin-bottom: 0.85rem; color: #f0ede8; }
+.end-body { font-size: 15px; line-height: 1.75; color: rgba(240,237,232,0.65); max-width: 520px; margin-bottom: 1.75rem; }
+
+.results-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 1.75rem; }
+
+.result-card {
+  border: 1px solid rgba(240,237,232,0.12);
+  border-radius: 12px;
+  padding: 1rem;
+  background: rgba(240,237,232,0.05);
+}
+.result-card.you {
+  border-color: rgba(240,237,232,0.35);
+  background: rgba(240,237,232,0.08);
+}
+
+.rc-role { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: rgba(240,237,232,0.35); margin-bottom: 0.25rem; }
+.rc-name { font-size: 13px; font-weight: 500; margin-bottom: 0.75rem; color: #f0ede8; }
+
+.stat-bar-wrap { margin-bottom: 0.55rem; }
+.stat-bar-label { display: flex; justify-content: space-between; font-size: 11px; color: rgba(240,237,232,0.35); margin-bottom: 3px; }
+.stat-bar-track { width: 100%; height: 4px; background: rgba(240,237,232,0.1); border-radius: 2px; overflow: hidden; }
+.stat-bar-fill { height: 100%; border-radius: 2px; }
+
+.verdict {
+  font-size: 12px;
+  font-weight: 500;
+  margin-top: 0.75rem;
+  padding: 0.35rem 0.65rem;
+  border-radius: 20px;
+  display: inline-block;
+}
+.verdict.ok   { background: rgba(99,153,34,0.2);  color: #9ed45a; }
+.verdict.warn { background: rgba(186,117,23,0.2); color: #f0a830; }
+.verdict.bad  { background: rgba(226,75,74,0.2);  color: #f07070; }
+
+.divider { height: 1px; background: rgba(240,237,232,0.1); margin: 1.5rem 0; }
+
+.closing {
+  font-size: 14px;
+  color: rgba(240,237,232,0.55);
+  line-height: 1.75;
+  max-width: 520px;
+  margin-bottom: 1.5rem;
+}
+
+.replay-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.replay-btn {
+  border: 1px solid rgba(240,237,232,0.2);
+  background: transparent;
+  border-radius: 8px;
+  padding: 0.6rem 1.25rem;
+  font-size: 13px;
+  font-family: inherit;
+  color: rgba(240,237,232,0.7);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.replay-btn:hover { background: rgba(240,237,232,0.08); color: #f0ede8; }
+</style>
+</head>
+<body>
+<div class="bg-overlay">
+<div id="g">
+
+<!-- =============================================
+     INTRO SCREEN
+     EDIT: Change the title and subtitle text below
+     ============================================= -->
+<div id="intro-screen" class="screen active">
+  <p class="label">The Sky Is Not Free</p>
+  <h1 class="big-title">Pick someone who works<br>every flight you've ever taken.</h1>
+  <p class="subtitle">You'll make the decisions they make every day. At the end, you'll see what it cost them — and whether the system let them walk away okay.</p>
+
+  <!-- =============================================
+       CHARACTER CARDS — EDIT NAMES AND DESCRIPTIONS HERE
+       Change: c-name, c-role, c-blurb for each character
+       ============================================= -->
+  <div class="char-grid">
+
+    <!-- EDIT CHARACTER 1: PILOT -->
+    <div class="char-card" onclick="pick('pilot')" id="cp-pilot">
+      <div class="c-icon">✈</div>
+      <div class="c-role">Pilot</div>
+      <div class="c-name">Meera</div>  <!-- CHANGE NAME HERE -->
+      <div class="c-blurb">Up since 2am. Third night shift in a row. Flying 180 people to Mumbai.</div>
+    </div>
+
+    <!-- EDIT CHARACTER 2: CABIN CREW -->
+    <div class="char-card" onclick="pick('crew')" id="cp-crew">
+      <div class="c-icon">◈</div>
+      <div class="c-role">Cabin crew</div>
+      <div class="c-name">Rohit</div>  <!-- CHANGE NAME HERE -->
+      <div class="c-blurb">Hour nine of a twelve-hour shift. One hundred and eighty passengers. One complaint every twenty minutes.</div>
+    </div>
+
+    <!-- EDIT CHARACTER 3: ATC -->
+    <div class="char-card" onclick="pick('atc')" id="cp-atc">
+      <div class="c-icon">◉</div>
+      <div class="c-role">Air traffic controller</div>
+      <div class="c-name">Priya</div>  <!-- CHANGE NAME HERE -->
+      <div class="c-blurb">Alone in the control room. Her colleague called in sick. Twenty-two aircraft waiting on her voice.</div>
+    </div>
+
+  </div>
+
+  <button class="go-btn" id="gobtn" onclick="begin()" disabled>Choose a person first</button>
+</div>
+
+<!-- GAME SCREEN -->
+<div id="game-screen" class="screen">
+  <div class="topbar">
+    <div class="topbar-left">Following <strong id="tb-name">—</strong></div>
+    <div class="meters-mini">
+      <div class="meter-mini">
+        <div class="meter-mini-label">Rest</div>
+        <div class="meter-mini-track"><div class="meter-mini-fill" id="mf-rest" style="width:80%;background:#639922;"></div></div>
+      </div>
+      <div class="meter-mini">
+        <div class="meter-mini-label">Job safety</div>
+        <div class="meter-mini-track"><div class="meter-mini-fill" id="mf-job" style="width:80%;background:#639922;"></div></div>
+      </div>
+      <div class="meter-mini">
+        <div class="meter-mini-label">Wellbeing</div>
+        <div class="meter-mini-track"><div class="meter-mini-fill" id="mf-well" style="width:80%;background:#639922;"></div></div>
+      </div>
+    </div>
+  </div>
+  <div id="scene-area"></div>
+</div>
+
+<!-- ENDING SCREEN -->
+<div id="end-screen" class="screen">
+  <div id="end-area"></div>
+</div>
+
+</div>
+</div>
+
+<script>
+let chosen, si, rest, job, well;
+
+const C = {
+  pilot: { name: 'Meera', role: 'Pilot' },
+  crew:  { name: 'Rohit', role: 'Cabin crew' },
+  atc:   { name: 'Priya', role: 'Air traffic controller' }
+};
+
+const stories = {
+  pilot: [
+    {
+      time: '4:40am — Before the flight',
+      body: 'You\'ve had three hours of sleep. Your co-pilot is 23 years old and this is his second long flight. Before boarding, you spot a storm system on the map that nobody has officially flagged. You have 40 minutes before passengers get on.',
+      fact: { l: 'The rule', t: 'Indian aviation rules allow pilots to fly for 8 hours after working for 12. There is no rule about how many night shifts can happen in a row.' },
+      cross: null,
+      choices: [
+        { t: 'Write it down formally and ask for a delay until it\'s confirmed safe.', tag: 'Rest −5 · Job safety −15 · Wellbeing +5', r:-5, j:-15, w:5 },
+        { t: 'Tell your co-pilot quietly. You\'ll deal with it if it becomes a problem mid-flight.', tag: 'Rest 0 · Job safety 0 · Wellbeing −5', r:0, j:0, w:-5 },
+        { t: 'Ignore it. The official brief says it\'s fine.', tag: 'Rest 0 · Job safety +5 · Wellbeing −10', r:0, j:5, w:-10 }
+      ]
+    },
+    {
+      time: '6:15am — In the air',
+      body: 'Your co-pilot\'s hands are shaking. He tells you he hasn\'t slept properly in two days — something happened at home. He asks you to take over his part of the controls for a while. This isn\'t allowed. But he\'s clearly not okay.',
+      fact: { l: 'What this means', t: 'Pilots often quietly cover for each other when one is struggling. It\'s never written down. It\'s how the system keeps running — on trust, not on rules.' },
+      cross: 'At the same moment: Priya (air traffic controller) is handling 22 aircraft by herself. Her colleague didn\'t show up today.',
+      choices: [
+        { t: 'Take over quietly. You\'ll deal with the paperwork later if anyone asks.', tag: 'Rest −10 · Job safety −10 · Wellbeing −5', r:-10, j:-10, w:-5 },
+        { t: 'Tell him to push through. You can\'t be responsible for both of you.', tag: 'Rest 0 · Job safety 0 · Wellbeing −15', r:0, j:0, w:-15 },
+        { t: 'Tell the airline there\'s a problem and ask for extra time before landing.', tag: 'Rest 0 · Job safety −15 · Wellbeing +10', r:0, j:-15, w:10 }
+      ]
+    },
+    {
+      time: '7:50am — Coming in to land',
+      body: 'Air traffic control gives you the go-ahead to land. But the radio crackles. You catch half a sentence — something about another aircraft being too close. Your co-pilot didn\'t hear it. You have 90 seconds before you start descending.',
+      fact: { l: 'Why this happens', t: 'Busy Indian airports have reported radio frequency crowding during morning rush hours. Unclear communication has been linked to runway close calls.' },
+      cross: null,
+      choices: [
+        { t: 'Call back and ask them to repeat the clearance. Take the extra 40 seconds.', tag: 'Rest 0 · Job safety −5 · Wellbeing +5', r:0, j:-5, w:5 },
+        { t: 'You heard enough. Start descending.', tag: 'Rest 0 · Job safety +5 · Wellbeing −10', r:0, j:5, w:-10 },
+        { t: 'Hold your altitude for a moment and listen again before doing anything.', tag: 'Rest −5 · Job safety −5 · Wellbeing 0', r:-5, j:-5, w:0 }
+      ]
+    }
+  ],
+  crew: [
+    {
+      time: '2:30pm — Before boarding',
+      body: 'The safety briefing takes eight minutes. Two of your four crew members today were hired through a contractor — they did two weeks of training. You did six months. One passenger has a severe nut allergy. They\'re sitting in row 14.',
+      fact: { l: 'What\'s changed', t: 'Since 2022, Indian airlines have increasingly hired cabin crew through agencies to cut costs. Agency staff get shorter training and lower pay, with no union.' },
+      cross: null,
+      choices: [
+        { t: 'Quickly run through the allergy procedure with the new crew before the doors open.', tag: 'Rest 0 · Job safety −10 · Wellbeing +5', r:0, j:-10, w:5 },
+        { t: 'Trust their training. That\'s what it\'s for.', tag: 'Rest 0 · Job safety +5 · Wellbeing −5', r:0, j:5, w:-5 },
+        { t: 'Ask your supervisor to put an experienced crew member in that row.', tag: 'Rest 0 · Job safety −15 · Wellbeing +5', r:0, j:-15, w:5 }
+      ]
+    },
+    {
+      time: '4:45pm — Mid-flight',
+      body: 'A man in seat 22B has rung the call button five times. He\'s complained about the food, the temperature, and now the noise. He raises his voice. Other passengers are watching. You\'re on hour nine of twelve. You have another flight after this one.',
+      fact: { l: 'Emotional labour', t: 'Managing your own feelings as part of your job is called emotional labour. Cabin crew do it constantly. It doesn\'t appear anywhere in their work hour limits.' },
+      cross: 'At the same moment: Meera (your pilot) is quietly taking over her co-pilot\'s controls because he\'s too exhausted to fly properly.',
+      choices: [
+        { t: 'Give him your full attention. Every passenger deserves that.', tag: 'Rest −10 · Job safety +5 · Wellbeing −15', r:-10, j:5, w:-15 },
+        { t: 'Calm him down quickly and move on. You have 180 other people.', tag: 'Rest 0 · Job safety 0 · Wellbeing −5', r:0, j:0, w:-5 },
+        { t: 'Write it up and tell your supervisor. Create a record.', tag: 'Rest 0 · Job safety −5 · Wellbeing +5', r:0, j:-5, w:5 }
+      ]
+    },
+    {
+      time: '6:20pm — Landing in four minutes',
+      body: 'During the final safety check, you notice the man in the emergency exit row has his headphones in and eyes closed. He hasn\'t confirmed he understands the exit procedure. By law, he has to. The seatbelt sign is on. You have four minutes.',
+      fact: { l: 'The rule', t: 'Passengers in exit rows must confirm they\'re willing to help in an emergency. A crew member can have them moved — even four minutes before landing.' },
+      cross: null,
+      choices: [
+        { t: 'Tap his shoulder and ask him to confirm. Follow the rule.', tag: 'Rest 0 · Job safety −5 · Wellbeing −5', r:0, j:-5, w:-5 },
+        { t: 'Make eye contact and keep moving. You\'re out of time.', tag: 'Rest 0 · Job safety +5 · Wellbeing −10', r:0, j:5, w:-10 },
+        { t: 'Tell the pilot. Ask for two more minutes before landing clearance.', tag: 'Rest 0 · Job safety −20 · Wellbeing +10', r:0, j:-20, w:10 }
+      ]
+    }
+  ],
+  atc: [
+    {
+      time: '8:00am — Start of shift',
+      body: 'Your colleague called in sick. No replacement has arrived. You\'re alone. There are 14 aircraft on your frequency right now. More are coming. Your supervisor says a replacement is "on the way."',
+      fact: { l: 'The gap', t: 'India\'s airport authority reported a 34% shortage of trained air traffic controllers in 2023. At busy airports, one person regularly does the work of two.' },
+      cross: null,
+      choices: [
+        { t: 'Put it in writing to your supervisor before you take on any more aircraft.', tag: 'Rest 0 · Job safety −15 · Wellbeing +10', r:0, j:-15, w:10 },
+        { t: 'Handle it alone. The planes can\'t wait.', tag: 'Rest −10 · Job safety 0 · Wellbeing −10', r:-10, j:0, w:-10 },
+        { t: 'Prioritise the aircraft already landing and put the others in a holding pattern.', tag: 'Rest 0 · Job safety −5 · Wellbeing −5', r:0, j:-5, w:-5 }
+      ]
+    },
+    {
+      time: '9:30am — 22 aircraft on your frequency',
+      body: 'A pilot calls back asking you to repeat the landing clearance you gave three minutes ago. You don\'t remember your exact words. The recording exists but takes time to pull up — time you don\'t have. He needs an answer in 30 seconds.',
+      fact: { l: 'The standard', t: 'International aviation guidelines say one controller should handle a maximum of 16 aircraft movements per hour. At peak hours in India, that number regularly hits 25.' },
+      cross: 'At the same moment: Rohit (cabin crew) is dealing with an abusive passenger on hour nine of his shift. He has another flight after this one.',
+      choices: [
+        { t: 'Re-issue the clearance clearly and ask him to repeat it back to you.', tag: 'Rest 0 · Job safety −5 · Wellbeing +5', r:0, j:-5, w:5 },
+        { t: 'Confirm it quickly and move on. You\'re fairly sure what you said.', tag: 'Rest 0 · Job safety +5 · Wellbeing −10', r:0, j:5, w:-10 },
+        { t: 'Ask your supervisor to take that one call while you manage the rest.', tag: 'Rest 0 · Job safety −10 · Wellbeing 0', r:0, j:-10, w:0 }
+      ]
+    },
+    {
+      time: '11:15am — A plane aborts its landing',
+      body: 'A pilot pulls out of the landing at the last second. No reason given yet. You now have six planes stacked, two waiting to take off, and a VIP flight that needs clearance in 30 minutes. Your supervisor has already called twice about the VIP. You haven\'t left the headset in three hours.',
+      fact: { l: 'What this costs', t: 'Air traffic controllers report that the mental exhaustion from one shift equals days of ordinary work. Mandatory rest periods in India are lower than international guidelines recommend.' },
+      cross: null,
+      choices: [
+        { t: 'Delay the VIP, pause all takeoffs, handle the aborted landing safely. In that order.', tag: 'Rest 0 · Job safety −15 · Wellbeing +10', r:0, j:-15, w:10 },
+        { t: 'Try to manage everything at once. The VIP slot matters.', tag: 'Rest −15 · Job safety 0 · Wellbeing −20', r:-15, j:0, w:-20 },
+        { t: 'Hand over to your supervisor and step away for five minutes.', tag: 'Rest +10 · Job safety −10 · Wellbeing +15', r:10, j:-10, w:15 }
+      ]
+    }
+  ]
+};
+
+function clamp(v) { return Math.max(0, Math.min(100, v)); }
+function barColor(v) {
+  if (v >= 55) return '#639922';
+  if (v >= 30) return '#BA7517';
+  return '#E24B4A';
+}
+
+function pick(c) {
+  chosen = c;
+  document.querySelectorAll('.char-card').forEach(el => el.classList.remove('sel'));
+  document.getElementById('cp-' + c).classList.add('sel');
+  const b = document.getElementById('gobtn');
+  b.disabled = false;
+  b.textContent = 'Follow ' + C[c].name + ' →';
+}
+
+function begin() {
+  rest = 80; job = 80; well = 80; si = 0;
+  show('game-screen');
+  document.getElementById('tb-name').textContent = C[chosen].name + ' (' + C[chosen].role + ')';
+  render();
+}
+
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function updateMeters() {
+  ['rest','job','well'].forEach(k => {
+    const v = k==='rest' ? rest : k==='job' ? job : well;
+    const el = document.getElementById('mf-' + k);
+    el.style.width = v + '%';
+    el.style.background = barColor(v);
+  });
+}
+
+function render() {
+  const sc = stories[chosen];
+  if (si >= sc.length) { showEnd(); return; }
+  const s = sc[si];
+  updateMeters();
+  let h = `<p class="scene-time">${s.time}</p><p class="scene-body">${s.body}</p>`;
+  if (s.fact) h += `<div class="fact"><div class="fact-l">${s.fact.l}</div><div class="fact-t">${s.fact.t}</div></div>`;
+  if (s.cross) h += `<div class="crossover"><strong>Meanwhile —</strong> ${s.cross}</div>`;
+  h += `<div class="choices">`;
+  s.choices.forEach((c, i) => {
+    h += `<button class="choice" onclick="choose(${i})">${c.t}<div class="choice-tag">${c.tag}</div></button>`;
+  });
+  h += `</div>`;
+  document.getElementById('scene-area').innerHTML = h;
+}
+
+function choose(i) {
+  const c = stories[chosen][si].choices[i];
+  rest = clamp(rest + c.r);
+  job  = clamp(job  + c.j);
+  well = clamp(well + c.w);
+  si++;
+  render();
+}
+
+function verdict(v) {
+  if (v >= 55) return { cls: 'ok',   txt: 'Holding on' };
+  if (v >= 30) return { cls: 'warn', txt: 'Struggling' };
+  return { cls: 'bad', txt: 'Broken down' };
+}
+
+function barHTML(label, val) {
+  return `<div class="stat-bar-wrap">
+    <div class="stat-bar-label"><span>${label}</span><span>${Math.round(val)}%</span></div>
+    <div class="stat-bar-track"><div class="stat-bar-fill" style="width:${val}%;background:${barColor(val)};"></div></div>
+  </div>`;
+}
+
+function showEnd() {
+  show('end-screen');
+  const ch = C[chosen];
+  const wv = verdict(well);
+
+  const allBad = rest < 30 && job < 30 && well < 30;
+  const allOk  = rest >= 55 && job >= 55 && well >= 55;
+
+  const headline = allOk
+    ? ch.name + ' made it through today. She\'ll do it again tomorrow.'
+    : allBad
+    ? ch.name + '\'s shift is over. But nothing about today will be recorded.'
+    : 'The flight landed. The cost stayed with ' + ch.name + '.';
+
+  const body = allOk
+    ? 'Every careful choice ' + ch.name + ' made today protected the people around her. It also protected a system that doesn\'t protect her back. There is no metric that captures what she did. It won\'t appear in any report.'
+    : allBad
+    ? 'The decisions that wore ' + ch.name + ' down weren\'t bad decisions. They were the only options the system gave her. She will come back tomorrow. The system will not have changed.'
+    : 'Some of the costs were visible. Most weren\'t. The flight landed safely — because someone absorbed what the system couldn\'t hold.';
+
+  const others = {
+    pilot: [
+      { role: 'Cabin crew', name: 'Rohit', rest: 45, job: 60, well: 40 },
+      { role: 'Air traffic controller', name: 'Priya', rest: 35, job: 55, well: 35 }
+    ],
+    crew: [
+      { role: 'Pilot', name: 'Meera', rest: 50, job: 55, well: 45 },
+      { role: 'Air traffic controller', name: 'Priya', rest: 35, job: 55, well: 35 }
+    ],
+    atc: [
+      { role: 'Pilot', name: 'Meera', rest: 50, job: 55, well: 45 },
+      { role: 'Cabin crew', name: 'Rohit', rest: 45, job: 60, well: 40 }
+    ]
+  };
+
+  let cards = `<div class="result-card you">
+    <div class="rc-role">${ch.role} · You played this</div>
+    <div class="rc-name">${ch.name}</div>
+    ${barHTML('Rest', rest)}
+    ${barHTML('Job safety', job)}
+    ${barHTML('Wellbeing', well)}
+    <span class="verdict ${wv.cls}">${wv.txt}</span>
+  </div>`;
+
+  others[chosen].forEach(o => {
+    const ov = verdict(o.well);
+    cards += `<div class="result-card">
+      <div class="rc-role">${o.role}</div>
+      <div class="rc-name">${o.name}</div>
+      ${barHTML('Rest', o.rest)}
+      ${barHTML('Job safety', o.job)}
+      ${barHTML('Wellbeing', o.well)}
+      <span class="verdict ${ov.cls}">${ov.txt}</span>
+    </div>`;
+  });
+
+  document.getElementById('end-area').innerHTML = `
+    <div class="end-label">Shift over</div>
+    <h2 class="end-title">${headline}</h2>
+    <p class="end-body">${body}</p>
+    <div class="results-grid">${cards}</div>
+    <div class="divider"></div>
+    <p class="closing">These numbers don't appear in any airline report. They don't affect the share price. The flight landed safely — and the people who made that happen will be back tomorrow, starting from wherever today left them.</p>
+    <div class="replay-row">
+      <button class="replay-btn" onclick="replay('pilot')">Follow Meera (pilot)</button>
+      <button class="replay-btn" onclick="replay('crew')">Follow Rohit (cabin crew)</button>
+      <button class="replay-btn" onclick="replay('atc')">Follow Priya (ATC)</button>
+    </div>
+  `;
+}
+
+function replay(c) { chosen = c; begin(); }
+</script>
+</body>
+</html>
